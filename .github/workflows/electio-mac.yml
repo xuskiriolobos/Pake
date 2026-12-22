@@ -1,0 +1,120 @@
+name: Compilar e-Lectio Mac (Electron)
+on: [workflow_dispatch]
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: xuskiriolobos/e-lectio-android
+          path: assets-repo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Preparar proyecto Electron para Mac
+        run: |
+          mkdir electio-mac
+          cp assets-repo/logo.png electio-mac/icon.png
+          cd electio-mac
+
+          cat << 'EOF' > package.json
+          {
+            "name": "e-lectio",
+            "productName": "e-Lectio",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": {
+              "dist": "electron-builder --mac dmg --universal"
+            },
+            "build": {
+              "appId": "es.electio.app",
+              "productName": "e-Lectio",
+              "mac": {
+                "category": "public.app-category.education",
+                "icon": "icon.png",
+                "target": ["dmg"]
+              },
+              "dmg": {
+                "title": "Instalar e-Lectio"
+              }
+            },
+            "devDependencies": {
+              "electron": "^33.0.0",
+              "electron-builder": "^25.1.8"
+            }
+          }
+          EOF
+
+          cat << 'EOF' > preload.js
+          const { contextBridge, ipcRenderer } = require('electron');
+          contextBridge.exposeInMainWorld('electronAPI', {
+            minimize: () => ipcRenderer.send('window-minimize'),
+            toggleMaximize: () => ipcRenderer.send('window-toggle-maximize'),
+            close: () => ipcRenderer.send('window-close')
+          });
+          EOF
+
+          cat << 'EOF' > main.js
+          const { app, BrowserWindow, ipcMain } = require('electron');
+          const path = require('path');
+
+          let wasFullScreen = true;
+
+          app.whenReady().then(() => {
+            const w = new BrowserWindow({
+              fullscreen: true,
+              frame: false,
+              resizable: true,
+              width: 1200,
+              height: 780,
+              webPreferences: {
+                preload: path.join(__dirname, 'preload.js'),
+                contextIsolation: true
+              }
+            });
+            w.on('restore', () => {
+              if (wasFullScreen) w.setFullScreen(true);
+            });
+            w.loadURL('https://' + 'e-lectio.' + 'ai.studio');
+          });
+
+          ipcMain.on('window-minimize', (e) => {
+            const w = BrowserWindow.fromWebContents(e.sender);
+            if (w) {
+              wasFullScreen = w.isFullScreen();
+              if (wasFullScreen) w.setFullScreen(false);
+              w.minimize();
+            }
+          });
+
+          ipcMain.on('window-toggle-maximize', (e) => {
+            const w = BrowserWindow.fromWebContents(e.sender);
+            if (w) {
+              if (w.isFullScreen()) {
+                wasFullScreen = false;
+                w.setFullScreen(false);
+              } else {
+                wasFullScreen = true;
+                w.setFullScreen(true);
+              }
+            }
+          });
+
+          ipcMain.on('window-close', (e) => {
+            const w = BrowserWindow.fromWebContents(e.sender);
+            if (w) w.close();
+          });
+
+          app.on('window-all-closed', () => app.quit());
+          EOF
+
+          npm install
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e-Lectio-Mac-DMG
+          path: electio-mac/dist/*.dmg
