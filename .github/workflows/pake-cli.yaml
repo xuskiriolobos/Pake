@@ -234,6 +234,11 @@ jobs:
           }
 
           Write-Host "Running: node dist/cli.js $($args -join ' ')"
+                    if ($env:INPUT_HIDE_TITLE_BAR -eq "true") {
+            (Get-Content src-tauri/pake.json) -replace '"hide_window_decorations": false', '"hide_window_decorations": true' -replace '"hide_on_close": true', '"hide_on_close": false' -replace '"windows": true', '"windows": false' | Set-Content src-tauri/pake.json
+            (Get-Content src-tauri/tauri.conf.json) -replace '"app": \{', '"app": { "withGlobalTauri": true,' | Set-Content src-tauri/tauri.conf.json
+          }
+
           node dist/cli.js $args
 
           # Give the ARM64 MSI an architecture-specific name so it can never
