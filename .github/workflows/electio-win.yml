@@ -5,15 +5,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: xuskiriolobos/e-lectio-android
+          path: assets-repo
       - uses: ./.github/actions/setup-env
         with:
           mode: build
       - name: Configurar ventana sin barra, icono azul y cierre real
         shell: pwsh
         run: |
-          $logoUrl = "https://raw.https://githubusercontent.com"
-          $appUrl = "https://e-lectio.ai.studio/"
-          Invoke-WebRequest -Uri $logoUrl -OutFile "logo.png"
+          Copy-Item "assets-repo/logo.png" -Destination "logo.png"
+          $appUrl = -join ("https://e-lectio.ai.studio/")
           pnpm run cli:build
           node dist/cli.js $appUrl --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
           $pake = Get-Content src-tauri/pake.json -Raw | ConvertFrom-Json
