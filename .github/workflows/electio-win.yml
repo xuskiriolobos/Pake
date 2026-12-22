@@ -1,0 +1,32 @@
+name: Compilar e-Lectio Windows Limpio
+on: [workflow_dispatch]
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-env
+        with:
+          mode: build
+      - name: Configurar ventana sin barra, icono azul y cierre real
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://githubusercontent.com" -OutFile "logo.png"
+          pnpm run cli:build
+          node dist/cli.js "https://ai.studio" --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
+          $pake = Get-Content src-tauri/pake.json -Raw | ConvertFrom-Json
+          $pake.windows[0].url = "https://ai.studio"
+          $pake.windows[0].hide_window_decorations = $true
+          $pake.windows[0].hide_on_close = $false
+          $pake.system_tray.windows = $false
+          $pake | ConvertTo-Json -Depth 10 | Set-Content src-tauri/pake.json
+          $tauri = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $tauri.productName = "e-Lectio"
+          $tauri.app | Add-Member -NotePropertyName "withGlobalTauri" -NotePropertyValue $true -Force
+          $tauri | ConvertTo-Json -Depth 10 | Set-Content src-tauri/tauri.conf.json
+          cd src-tauri
+          cargo tauri build --bundles msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e-Lectio-MSI
+          path: "src-tauri/target/release/bundle/msi/*.msi"
