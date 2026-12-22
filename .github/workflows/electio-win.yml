@@ -11,11 +11,13 @@ jobs:
       - name: Configurar ventana sin barra, icono azul y cierre real
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://githubusercontent.com" -OutFile "logo.png"
+          $logoUrl = "https://raw.https://githubusercontent.com"
+          $appUrl = "https://e-lectio.ai.studio/"
+          Invoke-WebRequest -Uri $logoUrl -OutFile "logo.png"
           pnpm run cli:build
-          node dist/cli.js "https://e-lectio.ai.studio" --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
+          node dist/cli.js $appUrl --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
           $pake = Get-Content src-tauri/pake.json -Raw | ConvertFrom-Json
-          $pake.windows[0].url = "https://ai.studio"
+          $pake.windows[0].url = $appUrl
           $pake.windows[0].hide_window_decorations = $true
           $pake.windows[0].hide_on_close = $false
           $pake.system_tray.windows = $false
@@ -30,3 +32,4 @@ jobs:
         with:
           name: e-Lectio-MSI
           path: "src-tauri/target/release/bundle/msi/*.msi"
+
