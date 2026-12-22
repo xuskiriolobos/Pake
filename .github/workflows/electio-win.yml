@@ -13,7 +13,7 @@ jobs:
         run: |
           Invoke-WebRequest -Uri "https://githubusercontent.com" -OutFile "logo.png"
           pnpm run cli:build
-          node dist/cli.js "https://ai.studio" --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
+          node dist/cli.js "https://e-lectio.ai.studio" --name "e-Lectio" --icon "logo.png" --width 1280 --height 800 --targets "msi"
           $pake = Get-Content src-tauri/pake.json -Raw | ConvertFrom-Json
           $pake.windows[0].url = "https://ai.studio"
           $pake.windows[0].hide_window_decorations = $true
