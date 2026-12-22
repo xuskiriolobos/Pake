@@ -4,7 +4,7 @@
       "url": "https://weekly.tw93.fun/en",
       "url_type": "web",
       "hide_title_bar": true,
-      "hide_window_decorations": false,
+      "hide_window_decorations": true,
       "fullscreen": false,
       "width": 1200,
       "height": 780,
@@ -13,7 +13,7 @@
       "dark_mode": false,
       "activation_shortcut": "",
       "disabled_web_shortcuts": false,
-      "hide_on_close": true,
+      "hide_on_close": false,
       "incognito": false,
       "password_autosave": false,
       "enable_wasm": false,
@@ -23,6 +23,7 @@
       "internal_url_regex": "",
       "enable_find": false,
       "new_window": false
+      "decorations": false
     }
   ],
   "user_agent": {
